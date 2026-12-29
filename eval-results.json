@@ -9,7 +9,7 @@
   "human_handoff_recall": 1.0,
   "hallucinated_numbers": 0,
   "straight_through_rate_clean": 1.0,
-  "p95_ms": 0.007,
+  "p95_ms": 0.008,
   "thresholds": {
     "lead_accuracy": 0.85,
     "hot_recall": 0.9,

@@ -5,16 +5,18 @@
       "parameters": {
         "httpMethod": "POST",
         "path": "lead-intake",
-        "responseMode": "lastNode"
+        "responseMode": "lastNode",
+        "options": {}
       },
       "id": "webhook-lead-intake",
       "name": "Webhook: Lead Intake",
       "type": "n8n-nodes-base.webhook",
-      "typeVersion": 1,
+      "typeVersion": 2,
       "position": [
         0,
         0
-      ]
+      ],
+      "webhookId": "80dc4ab5-6b75-563d-8ba7-1bece74ebb59"
     },
     {
       "parameters": {
@@ -23,7 +25,7 @@
       "id": "validate-lead",
       "name": "Validate Lead",
       "type": "n8n-nodes-base.code",
-      "typeVersion": 1,
+      "typeVersion": 2,
       "position": [
         200,
         0
@@ -36,7 +38,7 @@
       "id": "normalize-phone",
       "name": "Normalize Phone",
       "type": "n8n-nodes-base.code",
-      "typeVersion": 1,
+      "typeVersion": 2,
       "position": [
         400,
         0
@@ -44,12 +46,12 @@
     },
     {
       "parameters": {
-        "jsCode": "// Mock LLM in CI (LLM_PROVIDER=mock); real provider via OpenAI-compatible env. Return only valid JSON matching the schema; never invent prices, stock, dates, or customer facts.\nreturn [{json:{...$json,llm:{score:85,category:'hot',intent:'purchase',next_action:'call_today',followup_message_fa:'سلام (Synthetic demo data)',confidence:0.9}}}];"
+        "jsCode": "// Mock LLM in CI (LLM_PROVIDER=mock); real provider via OpenAI-compatible env. Return only valid JSON matching the schema; never invent prices, stock, dates, or customer facts.\nconst hot = /قرارداد|پرداخت آماده|همین هفته/.test($json.message || '');\nreturn [{json:{...$json,llm: hot\n  ? {score:85,category:'hot',intent:'purchase',next_action:'call_today',followup_message_fa:'سلام (Synthetic demo data)',confidence:0.9}\n  : {score:35,category:'cold',intent:'research',next_action:'nurture',followup_message_fa:'سلام (Synthetic demo data)',confidence:0.5}}}];"
       },
       "id": "llm-score-and-classify",
       "name": "LLM: Score and Classify",
       "type": "n8n-nodes-base.code",
-      "typeVersion": 1,
+      "typeVersion": 2,
       "position": [
         600,
         0
@@ -62,7 +64,7 @@
       "id": "parse-structured-output",
       "name": "Parse Structured Output",
       "type": "n8n-nodes-base.code",
-      "typeVersion": 1,
+      "typeVersion": 2,
       "position": [
         800,
         0
@@ -71,19 +73,31 @@
     {
       "parameters": {
         "conditions": {
-          "number": [
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
             {
-              "value1": "={{$json.llm.confidence}}",
-              "operation": "largerEqual",
-              "value2": 0.75
+              "id": "a36276ba-9dde-5a4d-a981-6ace700d09a6",
+              "leftValue": "={{ $json.llm.confidence }}",
+              "rightValue": 0.75,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
             }
-          ]
-        }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
       },
       "id": "if-confidence->=-0.75",
       "name": "IF: Confidence >= 0.75",
       "type": "n8n-nodes-base.if",
-      "typeVersion": 1,
+      "typeVersion": 2.2,
       "position": [
         1000,
         0
@@ -93,25 +107,24 @@
       "parameters": {
         "method": "POST",
         "url": "={{$env.MOCK_API_BASE_URL}}/api/leads",
-        "options": {
-          "timeout": 10000,
-          "retry": {
-            "maxRetries": 2,
-            "waitBetweenRetries": 1000
-          }
-        },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{JSON.stringify($json)}}"
+        "jsonBody": "={{JSON.stringify($json)}}",
+        "options": {
+          "timeout": 10000
+        }
       },
       "id": "http-create-crm-lead",
       "name": "HTTP: Create CRM Lead",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 1,
+      "typeVersion": 4.2,
       "position": [
         1200,
         -100
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
     },
     {
       "parameters": {
@@ -120,7 +133,7 @@
       "id": "assign-owner",
       "name": "Assign Owner",
       "type": "n8n-nodes-base.code",
-      "typeVersion": 1,
+      "typeVersion": 2,
       "position": [
         1400,
         -100
@@ -130,82 +143,80 @@
       "parameters": {
         "method": "POST",
         "url": "={{$env.MOCK_API_BASE_URL}}/api/messages/outbox",
-        "options": {
-          "timeout": 10000,
-          "retry": {
-            "maxRetries": 2,
-            "waitBetweenRetries": 1000
-          }
-        },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{JSON.stringify({channel:'mock',recipient_ref:'lead-'+$json.id,template:'lead_followup',body:$json.followup_message_fa})}}"
+        "jsonBody": "={{JSON.stringify({channel:'mock',recipient_ref:'lead-'+$json.id,template:'lead_followup',body:$json.followup_message_fa})}}",
+        "options": {
+          "timeout": 10000
+        }
       },
       "id": "http-queue-follow-up-message",
       "name": "HTTP: Queue Follow-up Message",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 1,
+      "typeVersion": 4.2,
       "position": [
         1600,
         -100
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
     },
     {
       "parameters": {
         "method": "POST",
         "url": "={{$env.MOCK_API_BASE_URL}}/api/runs",
-        "options": {
-          "timeout": 10000,
-          "retry": {
-            "maxRetries": 2,
-            "waitBetweenRetries": 1000
-          }
-        },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{JSON.stringify({workflow_name:'01-lead-followup',status:'success',duration_ms:120})}}"
+        "jsonBody": "={{JSON.stringify({workflow_name:'01-lead-followup',status:'success',duration_ms:120})}}",
+        "options": {
+          "timeout": 10000
+        }
       },
       "id": "http-log-run",
       "name": "HTTP: Log Run",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 1,
+      "typeVersion": 4.2,
       "position": [
         1800,
         0
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
     },
     {
       "parameters": {
         "method": "POST",
         "url": "={{$env.MOCK_API_BASE_URL}}/api/approvals",
-        "options": {
-          "timeout": 10000,
-          "retry": {
-            "maxRetries": 2,
-            "waitBetweenRetries": 1000
-          }
-        },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{JSON.stringify({workflow_name:'01-lead-followup',reason:'low_confidence',payload:$json})}}"
+        "jsonBody": "={{JSON.stringify({workflow_name:'01-lead-followup',reason:'low_confidence',payload:$json})}}",
+        "options": {
+          "timeout": 10000
+        }
       },
       "id": "http-create-approval",
       "name": "HTTP: Create Approval",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 1,
+      "typeVersion": 4.2,
       "position": [
         1200,
         150
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
     },
     {
       "parameters": {
-        "resume": "webhook"
+        "resume": "webhook",
+        "options": {}
       },
       "id": "wait-for-approval",
       "name": "Wait for Approval",
       "type": "n8n-nodes-base.wait",
-      "typeVersion": 1,
+      "typeVersion": 1.1,
       "position": [
         1400,
         150
@@ -275,7 +286,9 @@
             "node": "HTTP: Create CRM Lead",
             "type": "main",
             "index": 0
-          },
+          }
+        ],
+        [
           {
             "node": "HTTP: Create Approval",
             "type": "main",

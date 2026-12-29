@@ -5,16 +5,18 @@
       "parameters": {
         "httpMethod": "POST",
         "path": "order-message",
-        "responseMode": "lastNode"
+        "responseMode": "lastNode",
+        "options": {}
       },
       "id": "webhook-order-message",
       "name": "Webhook: Order Message",
       "type": "n8n-nodes-base.webhook",
-      "typeVersion": 1,
+      "typeVersion": 2,
       "position": [
         0,
         0
-      ]
+      ],
+      "webhookId": "b5002dbf-a397-554f-a1c7-e1da997b2be2"
     },
     {
       "parameters": {
@@ -23,7 +25,7 @@
       "id": "llm-extract-order-items",
       "name": "LLM: Extract Order Items",
       "type": "n8n-nodes-base.code",
-      "typeVersion": 1,
+      "typeVersion": 2,
       "position": [
         200,
         0
@@ -36,7 +38,7 @@
       "id": "validate-items",
       "name": "Validate Items",
       "type": "n8n-nodes-base.code",
-      "typeVersion": 1,
+      "typeVersion": 2,
       "position": [
         400,
         0
@@ -44,12 +46,13 @@
     },
     {
       "parameters": {
-        "batchSize": 1
+        "batchSize": 1,
+        "options": {}
       },
       "id": "loop-check-inventory",
       "name": "Loop: Check Inventory",
       "type": "n8n-nodes-base.splitInBatches",
-      "typeVersion": 1,
+      "typeVersion": 3,
       "position": [
         600,
         0
@@ -58,18 +61,32 @@
     {
       "parameters": {
         "conditions": {
-          "boolean": [
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
             {
-              "value1": "={{$json.all_available}}",
-              "value2": true
+              "id": "b9a653db-0416-570a-9572-04c966c4ce06",
+              "leftValue": "={{ $json.all_available }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
             }
-          ]
-        }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
       },
       "id": "if-all-available",
       "name": "IF: All Available",
       "type": "n8n-nodes-base.if",
-      "typeVersion": 1,
+      "typeVersion": 2.2,
       "position": [
         800,
         0
@@ -82,7 +99,7 @@
       "id": "calculate-totals",
       "name": "Calculate Totals",
       "type": "n8n-nodes-base.code",
-      "typeVersion": 1,
+      "typeVersion": 2,
       "position": [
         1000,
         -100
@@ -92,97 +109,93 @@
       "parameters": {
         "method": "POST",
         "url": "={{$env.MOCK_API_BASE_URL}}/api/invoices",
-        "options": {
-          "timeout": 10000,
-          "retry": {
-            "maxRetries": 2,
-            "waitBetweenRetries": 1000
-          }
-        },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{JSON.stringify($json)}}"
+        "jsonBody": "={{JSON.stringify($json)}}",
+        "options": {
+          "timeout": 10000
+        }
       },
       "id": "http-create-invoice",
       "name": "HTTP: Create Invoice",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 1,
+      "typeVersion": 4.2,
       "position": [
         1200,
         -100
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
     },
     {
       "parameters": {
         "method": "POST",
         "url": "={{$env.MOCK_API_BASE_URL}}/api/messages/outbox",
-        "options": {
-          "timeout": 10000,
-          "retry": {
-            "maxRetries": 2,
-            "waitBetweenRetries": 1000
-          }
-        },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{JSON.stringify({channel:'mock',recipient_ref:$json.customer_ref,template:'invoice_confirmation',body:'فاکتور نمونه (Mock — not sent)'})}}"
+        "jsonBody": "={{JSON.stringify({channel:'mock',recipient_ref:$json.customer_ref,template:'invoice_confirmation',body:'فاکتور نمونه (Mock — not sent)'})}}",
+        "options": {
+          "timeout": 10000
+        }
       },
       "id": "http-queue-confirmation",
       "name": "HTTP: Queue Confirmation",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 1,
+      "typeVersion": 4.2,
       "position": [
         1400,
         -100
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
     },
     {
       "parameters": {
         "method": "POST",
         "url": "={{$env.MOCK_API_BASE_URL}}/api/runs",
-        "options": {
-          "timeout": 10000,
-          "retry": {
-            "maxRetries": 2,
-            "waitBetweenRetries": 1000
-          }
-        },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{JSON.stringify({workflow_name:'02-order-to-invoice',status:'success',duration_ms:150})}}"
+        "jsonBody": "={{JSON.stringify({workflow_name:'02-order-to-invoice',status:'success',duration_ms:150})}}",
+        "options": {
+          "timeout": 10000
+        }
       },
       "id": "http-log-run",
       "name": "HTTP: Log Run",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 1,
+      "typeVersion": 4.2,
       "position": [
         1600,
         0
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
     },
     {
       "parameters": {
         "method": "POST",
         "url": "={{$env.MOCK_API_BASE_URL}}/api/approvals",
-        "options": {
-          "timeout": 10000,
-          "retry": {
-            "maxRetries": 2,
-            "waitBetweenRetries": 1000
-          }
-        },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{JSON.stringify({workflow_name:'02-order-to-invoice',reason:'low_confidence_or_unavailable',payload:$json})}}"
+        "jsonBody": "={{JSON.stringify({workflow_name:'02-order-to-invoice',reason:'low_confidence_or_unavailable',payload:$json})}}",
+        "options": {
+          "timeout": 10000
+        }
       },
       "id": "create-approval",
       "name": "Create Approval",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 1,
+      "typeVersion": 4.2,
       "position": [
         1000,
         150
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
     }
   ],
   "connections": {
@@ -223,6 +236,13 @@
       "main": [
         [
           {
+            "node": "Loop: Check Inventory",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
             "node": "IF: All Available",
             "type": "main",
             "index": 0
@@ -237,7 +257,9 @@
             "node": "Calculate Totals",
             "type": "main",
             "index": 0
-          },
+          }
+        ],
+        [
           {
             "node": "Create Approval",
             "type": "main",

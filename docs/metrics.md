@@ -14,7 +14,7 @@ The mock LLM is rule-based and the synthetic messages are templated, so perfect 
 | human_handoff_recall | 1.0 | 0.95 | yes |
 | hallucinated_numbers | 0 | 0 | yes |
 | straight_through_rate_clean | 1.0 | 0.8 | yes |
-| p95_ms | 0.007 | 5000 | yes |
+| p95_ms | 0.008 | 5000 | yes |
 
 Reproduce: `python scripts/seed_demo_data.py && python scripts/run_eval.py`
 

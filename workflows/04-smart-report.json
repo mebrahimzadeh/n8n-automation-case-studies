@@ -15,7 +15,7 @@
       "id": "schedule-daily-0800",
       "name": "Schedule: Daily 08:00",
       "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1,
+      "typeVersion": 1.2,
       "position": [
         0,
         0
@@ -26,33 +26,29 @@
         "method": "GET",
         "url": "={{$env.MOCK_API_BASE_URL}}/api/sales/daily",
         "options": {
-          "timeout": 10000,
-          "retry": {
-            "maxRetries": 2,
-            "waitBetweenRetries": 1000
-          }
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": 200
+          "timeout": 10000
+        }
       },
       "id": "http-fetch-sales",
       "name": "HTTP: Fetch Sales",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 1,
+      "typeVersion": 4.2,
       "position": [
         0,
         0
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
     },
     {
       "parameters": {
-        "jsCode": "// KPIs computed deterministically in mock-api logic.compute_kpis.\nreturn [{json:$json.kpis}];"
+        "jsCode": "// KPIs computed deterministically in mock-api logic.compute_kpis.\nreturn [{json:{kpis:$json.kpis,summary_fa:$json.summary_fa}}];"
       },
       "id": "code-compute-kpis-and-anomalies",
       "name": "Code: Compute KPIs and Anomalies",
       "type": "n8n-nodes-base.code",
-      "typeVersion": 1,
+      "typeVersion": 2,
       "position": [
         400,
         0
@@ -65,7 +61,7 @@
       "id": "llm-write-manager-summary",
       "name": "LLM: Write Manager Summary",
       "type": "n8n-nodes-base.code",
-      "typeVersion": 1,
+      "typeVersion": 2,
       "position": [
         600,
         0
@@ -78,7 +74,7 @@
       "id": "render-report-payload",
       "name": "Render Report Payload",
       "type": "n8n-nodes-base.code",
-      "typeVersion": 1,
+      "typeVersion": 2,
       "position": [
         800,
         0
@@ -88,49 +84,47 @@
       "parameters": {
         "method": "POST",
         "url": "={{$env.MOCK_API_BASE_URL}}/api/messages/outbox",
-        "options": {
-          "timeout": 10000,
-          "retry": {
-            "maxRetries": 2,
-            "waitBetweenRetries": 1000
-          }
-        },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{JSON.stringify($json)}}"
+        "jsonBody": "={{JSON.stringify($json)}}",
+        "options": {
+          "timeout": 10000
+        }
       },
       "id": "http-queue-report-message",
       "name": "HTTP: Queue Report Message",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 1,
+      "typeVersion": 4.2,
       "position": [
         1000,
         0
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
     },
     {
       "parameters": {
         "method": "POST",
         "url": "={{$env.MOCK_API_BASE_URL}}/api/runs",
-        "options": {
-          "timeout": 10000,
-          "retry": {
-            "maxRetries": 2,
-            "waitBetweenRetries": 1000
-          }
-        },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{JSON.stringify({workflow_name:'04-smart-report',status:'success',duration_ms:200})}}"
+        "jsonBody": "={{JSON.stringify({workflow_name:'04-smart-report',status:'success',duration_ms:200})}}",
+        "options": {
+          "timeout": 10000
+        }
       },
       "id": "http-log-run",
       "name": "HTTP: Log Run",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 1,
+      "typeVersion": 4.2,
       "position": [
         1200,
         0
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
     }
   ],
   "connections": {

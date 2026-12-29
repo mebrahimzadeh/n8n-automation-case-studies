@@ -15,7 +15,7 @@
       "id": "schedule-twice-daily",
       "name": "Schedule: Twice Daily",
       "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1,
+      "typeVersion": 1.2,
       "position": [
         0,
         0
@@ -26,24 +26,20 @@
         "method": "GET",
         "url": "={{$env.MOCK_API_BASE_URL}}/api/competitors/snapshots",
         "options": {
-          "timeout": 10000,
-          "retry": {
-            "maxRetries": 2,
-            "waitBetweenRetries": 1000
-          }
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": 200
+          "timeout": 10000
+        }
       },
       "id": "http-fetch-snapshots",
       "name": "HTTP: Fetch Snapshots",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 1,
+      "typeVersion": 4.2,
       "position": [
         0,
         0
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
     },
     {
       "parameters": {
@@ -52,7 +48,7 @@
       "id": "code-diff-snapshots",
       "name": "Code: Diff Snapshots",
       "type": "n8n-nodes-base.code",
-      "typeVersion": 1,
+      "typeVersion": 2,
       "position": [
         400,
         0
@@ -61,18 +57,32 @@
     {
       "parameters": {
         "conditions": {
-          "boolean": [
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
             {
-              "value1": "={{$json.changes.some(c=>c.material)}}",
-              "value2": true
+              "id": "03a10e3c-de4e-5483-b873-cf41e07bc81b",
+              "leftValue": "={{ ($json.changes || []).some(c => c.material) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
             }
-          ]
-        }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
       },
       "id": "if-material-change",
       "name": "IF: Material Change",
       "type": "n8n-nodes-base.if",
-      "typeVersion": 1,
+      "typeVersion": 2.2,
       "position": [
         600,
         0
@@ -85,7 +95,7 @@
       "id": "llm-summarize-and-draft",
       "name": "LLM: Summarize and Draft",
       "type": "n8n-nodes-base.code",
-      "typeVersion": 1,
+      "typeVersion": 2,
       "position": [
         800,
         0
@@ -95,49 +105,47 @@
       "parameters": {
         "method": "POST",
         "url": "={{$env.MOCK_API_BASE_URL}}/api/approvals",
-        "options": {
-          "timeout": 10000,
-          "retry": {
-            "maxRetries": 2,
-            "waitBetweenRetries": 1000
-          }
-        },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{JSON.stringify({workflow_name:'05-competitor-seo-monitor',reason:'publish_draft_review',payload:$json})}}"
+        "jsonBody": "={{JSON.stringify({workflow_name:'05-competitor-seo-monitor',reason:'publish_draft_review',payload:$json})}}",
+        "options": {
+          "timeout": 10000
+        }
       },
       "id": "create-approval",
       "name": "Create Approval",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 1,
+      "typeVersion": 4.2,
       "position": [
         1000,
         0
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
     },
     {
       "parameters": {
         "method": "POST",
         "url": "={{$env.MOCK_API_BASE_URL}}/api/messages/outbox",
-        "options": {
-          "timeout": 10000,
-          "retry": {
-            "maxRetries": 2,
-            "waitBetweenRetries": 1000
-          }
-        },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{JSON.stringify({channel:'mock',recipient_ref:'marketing-demo',template:'seo_draft',body:'پیش‌نویس نمونه، انتشار واقعی نیست (Mock — not sent)'})}}"
+        "jsonBody": "={{JSON.stringify({channel:'mock',recipient_ref:'marketing-demo',template:'seo_draft',body:'پیش‌نویس نمونه، انتشار واقعی نیست (Mock — not sent)'})}}",
+        "options": {
+          "timeout": 10000
+        }
       },
       "id": "queue-publish-draft",
       "name": "Queue Publish Draft",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 1,
+      "typeVersion": 4.2,
       "position": [
         1200,
         0
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
     }
   ],
   "connections": {
@@ -182,7 +190,8 @@
             "type": "main",
             "index": 0
           }
-        ]
+        ],
+        []
       ]
     },
     "LLM: Summarize and Draft": {

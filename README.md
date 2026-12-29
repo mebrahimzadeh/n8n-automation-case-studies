@@ -61,6 +61,26 @@ python -m pytest tests -q
 cd .. && python scripts/run_eval.py
 ```
 
+## Real local run (2026-12-30)
+
+Executed for real without Docker: n8n 1.123.113 installed from npm, mock
+API under uvicorn, all five workflows run (5 webhook calls + 2 manual
+schedule-trigger runs; 6 executions success, 1 waiting for human approval).
+Synthetic demo data throughout; messages queued as `Mock — not sent`.
+
+- Run log: [docs/run-log-2026-12-30.md](docs/run-log-2026-12-30.md)
+- Screenshots: [docs/screenshots/](docs/screenshots/) — lead/order canvases,
+  executions, dashboard, approval queue, outbox, metrics
+- Video (56s, captioned slideshow of the real screenshots):
+  [docs/demo-video.mp4](docs/demo-video.mp4)
+
+![n8n executions](docs/screenshots/03-n8n-executions.png)
+
+The run also fixed real export bugs (missing `webhookId`s, branch
+connections on one output, v1 node versions executing as GET, missing
+CORS); details in the run log. The Docker Compose path above was not
+exercised in that environment.
+
 ## Evaluation
 
 Deterministic mock LLM on the synthetic labelled set (60 leads, 40 orders,

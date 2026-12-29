@@ -39,6 +39,6 @@ def test_workflows_contract():
             assert data["settings"]["errorWorkflow"] == "00-error-handler"
         for node in data["nodes"]:
             if node["type"] == "n8n-nodes-base.httpRequest":
-                opts = node["parameters"]["options"]
-                assert opts["timeout"] == 10000
-                assert opts["retry"]["maxRetries"] == 2
+                assert node["parameters"]["options"]["timeout"] == 10000
+                assert node["retryOnFail"] is True
+                assert node["maxTries"] == 3  # initial try + at most 2 retries

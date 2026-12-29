@@ -5,25 +5,27 @@
       "parameters": {
         "httpMethod": "POST",
         "path": "support-message",
-        "responseMode": "lastNode"
+        "responseMode": "lastNode",
+        "options": {}
       },
       "id": "webhook-support-message",
       "name": "Webhook: Support Message",
       "type": "n8n-nodes-base.webhook",
-      "typeVersion": 1,
+      "typeVersion": 2,
       "position": [
         0,
         0
-      ]
+      ],
+      "webhookId": "65f2d882-8960-54d7-afc1-17de65835ff4"
     },
     {
       "parameters": {
-        "jsCode": "// Mock LLM in CI (LLM_PROVIDER=mock); real provider via OpenAI-compatible env. Return only valid JSON matching the schema; never invent prices, stock, dates, or customer facts.\nreturn [{json:$json.body}];"
+        "jsCode": "// Mock LLM in CI (LLM_PROVIDER=mock); real provider via OpenAI-compatible env. Return only valid JSON matching the schema; never invent prices, stock, dates, or customer facts.\nconst b = $json.body || {};\nconst intent = b.intent || (/شکایت|ناراضی|تأخیر/.test(b.message || '') ? 'human'\n  : /رزرو|نوبت/.test(b.message || '') ? 'booking' : 'faq');\nreturn [{json:{...b,intent}}];"
       },
       "id": "llm-detect-intent",
       "name": "LLM: Detect Intent",
       "type": "n8n-nodes-base.code",
-      "typeVersion": 1,
+      "typeVersion": 2,
       "position": [
         200,
         0
@@ -32,23 +34,87 @@
     {
       "parameters": {
         "rules": {
-          "rules": [
+          "values": [
             {
-              "value2": "faq"
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "6c465823-e574-5eb1-84e0-025c8f53cf4c",
+                    "leftValue": "={{ $json.intent }}",
+                    "rightValue": "faq",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "faq"
             },
             {
-              "value2": "booking"
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "0d57a4a5-e4fc-525a-8dc9-d23fc9986902",
+                    "leftValue": "={{ $json.intent }}",
+                    "rightValue": "booking",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "booking"
             },
             {
-              "value2": "human"
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "505a1b9f-7ed0-531e-a962-b81d4fc46830",
+                    "leftValue": "={{ $json.intent }}",
+                    "rightValue": "human",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "human"
             }
           ]
-        }
+        },
+        "options": {}
       },
       "id": "switch-intent",
       "name": "Switch Intent",
       "type": "n8n-nodes-base.switch",
-      "typeVersion": 1,
+      "typeVersion": 3.2,
       "position": [
         400,
         0
@@ -59,24 +125,20 @@
         "method": "GET",
         "url": "={{$env.MOCK_API_BASE_URL}}/api/knowledge/search?q={{$json.message}}",
         "options": {
-          "timeout": 10000,
-          "retry": {
-            "maxRetries": 2,
-            "waitBetweenRetries": 1000
-          }
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": 600
+          "timeout": 10000
+        }
       },
       "id": "http-search-knowledge",
       "name": "HTTP: Search Knowledge",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 1,
+      "typeVersion": 4.2,
       "position": [
         -200,
         0
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
     },
     {
       "parameters": {
@@ -85,7 +147,7 @@
       "id": "llm-grounded-answer",
       "name": "LLM: Grounded Answer",
       "type": "n8n-nodes-base.code",
-      "typeVersion": 1,
+      "typeVersion": 2,
       "position": [
         800,
         -200
@@ -96,24 +158,20 @@
         "method": "GET",
         "url": "={{$env.MOCK_API_BASE_URL}}/api/calendar/slots?date={{$json.date}}",
         "options": {
-          "timeout": 10000,
-          "retry": {
-            "maxRetries": 2,
-            "waitBetweenRetries": 1000
-          }
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": 600
+          "timeout": 10000
+        }
       },
       "id": "http-get-slots",
       "name": "HTTP: Get Slots",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 1,
+      "typeVersion": 4.2,
       "position": [
         0,
         0
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
     },
     {
       "parameters": {
@@ -122,7 +180,7 @@
       "id": "llm-extract-booking-details",
       "name": "LLM: Extract Booking Details",
       "type": "n8n-nodes-base.code",
-      "typeVersion": 1,
+      "typeVersion": 2,
       "position": [
         800,
         0
@@ -131,18 +189,32 @@
     {
       "parameters": {
         "conditions": {
-          "boolean": [
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
             {
-              "value1": "={{$json.slot_valid}}",
-              "value2": true
+              "id": "5b9a177a-1d09-5a5c-adc1-8c5321b01f9b",
+              "leftValue": "={{ $json.slot_valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
             }
-          ]
-        }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
       },
       "id": "if-slot-valid",
       "name": "IF: Slot Valid",
       "type": "n8n-nodes-base.if",
-      "typeVersion": 1,
+      "typeVersion": 2.2,
       "position": [
         1000,
         0
@@ -152,25 +224,24 @@
       "parameters": {
         "method": "POST",
         "url": "={{$env.MOCK_API_BASE_URL}}/api/appointments",
-        "options": {
-          "timeout": 10000,
-          "retry": {
-            "maxRetries": 2,
-            "waitBetweenRetries": 1000
-          }
-        },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{JSON.stringify($json)}}"
+        "jsonBody": "={{JSON.stringify($json)}}",
+        "options": {
+          "timeout": 10000
+        }
       },
       "id": "http-create-appointment",
       "name": "HTTP: Create Appointment",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 1,
+      "typeVersion": 4.2,
       "position": [
         1200,
         0
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
     },
     {
       "parameters": {
@@ -179,7 +250,7 @@
       "id": "schedule-reminder",
       "name": "Schedule Reminder",
       "type": "n8n-nodes-base.code",
-      "typeVersion": 1,
+      "typeVersion": 2,
       "position": [
         1400,
         0
@@ -189,49 +260,47 @@
       "parameters": {
         "method": "POST",
         "url": "={{$env.MOCK_API_BASE_URL}}/api/messages/outbox",
-        "options": {
-          "timeout": 10000,
-          "retry": {
-            "maxRetries": 2,
-            "waitBetweenRetries": 1000
-          }
-        },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{JSON.stringify({channel:'mock',recipient_ref:$json.customer_ref,template:'booking_confirmation',body:'رزرو نمونه (Mock — not sent)'})}}"
+        "jsonBody": "={{JSON.stringify({channel:'mock',recipient_ref:$json.customer_ref,template:'booking_confirmation',body:'رزرو نمونه (Mock — not sent)'})}}",
+        "options": {
+          "timeout": 10000
+        }
       },
       "id": "queue-confirmation",
       "name": "Queue Confirmation",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 1,
+      "typeVersion": 4.2,
       "position": [
         1600,
         0
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
     },
     {
       "parameters": {
         "method": "POST",
         "url": "={{$env.MOCK_API_BASE_URL}}/api/approvals",
-        "options": {
-          "timeout": 10000,
-          "retry": {
-            "maxRetries": 2,
-            "waitBetweenRetries": 1000
-          }
-        },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{JSON.stringify({workflow_name:'03-booking-support',reason:'human_handoff',payload:$json})}}"
+        "jsonBody": "={{JSON.stringify({workflow_name:'03-booking-support',reason:'human_handoff',payload:$json})}}",
+        "options": {
+          "timeout": 10000
+        }
       },
       "id": "create-approval",
       "name": "Create Approval",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 1,
+      "typeVersion": 4.2,
       "position": [
         600,
         200
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
     }
   ],
   "connections": {
@@ -264,12 +333,16 @@
             "node": "HTTP: Search Knowledge",
             "type": "main",
             "index": 0
-          },
+          }
+        ],
+        [
           {
             "node": "HTTP: Get Slots",
             "type": "main",
             "index": 0
-          },
+          }
+        ],
+        [
           {
             "node": "Create Approval",
             "type": "main",
@@ -319,7 +392,8 @@
             "type": "main",
             "index": 0
           }
-        ]
+        ],
+        []
       ]
     },
     "HTTP: Create Appointment": {

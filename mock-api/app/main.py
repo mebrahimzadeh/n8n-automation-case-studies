@@ -9,6 +9,7 @@ from collections import defaultdict
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -17,6 +18,19 @@ from .models import store
 from .routers import calendar, crm, messages, orders, runs
 
 app = FastAPI(title="n8n automation mock API (Synthetic demo data)")
+# The demo dashboard is served from a different local origin (port 3000);
+# without CORS the browser blocks every dashboard fetch. Local origins only.
+app.add_middleware(
+    CORSMiddleware,
+    # localhost plus private/LAN addresses on the demo ports only
+    allow_origin_regex=(
+        r"http://(localhost|127\.0\.0\.1|10\.\d+\.\d+\.\d+"
+        r"|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+"
+        r"|198\.19\.\d+\.\d+):(3000|5678)"
+    ),
+    allow_methods=["GET", "POST", "PATCH"],
+    allow_headers=["Content-Type"],
+)
 app.include_router(crm.router)
 app.include_router(orders.router)
 app.include_router(calendar.router)

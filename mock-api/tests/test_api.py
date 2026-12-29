@@ -85,3 +85,8 @@ def test_error_format():
     assert r.status_code == 404
     assert r.json()["error"]["code"] == "unknown_sku"
     assert "request_id" in r.json()
+
+
+def test_cors_allows_local_dashboard():
+    r = client.get("/api/runs", headers={"Origin": "http://localhost:3000"})
+    assert r.headers.get("access-control-allow-origin") == "http://localhost:3000"

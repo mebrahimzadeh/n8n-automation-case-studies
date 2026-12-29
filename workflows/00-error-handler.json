@@ -19,7 +19,7 @@
       "id": "normalize-error",
       "name": "Normalize Error",
       "type": "n8n-nodes-base.code",
-      "typeVersion": 1,
+      "typeVersion": 2,
       "position": [
         200,
         0
@@ -29,49 +29,47 @@
       "parameters": {
         "method": "POST",
         "url": "={{$env.MOCK_API_BASE_URL}}/api/runs",
-        "options": {
-          "timeout": 10000,
-          "retry": {
-            "maxRetries": 2,
-            "waitBetweenRetries": 1000
-          }
-        },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{JSON.stringify({workflow_name:$json.workflow_name,status:'failed',error_code:$json.error_code})}}"
+        "jsonBody": "={{JSON.stringify({workflow_name:$json.workflow_name,status:'failed',error_code:$json.error_code})}}",
+        "options": {
+          "timeout": 10000
+        }
       },
       "id": "http-log-failed-run",
       "name": "HTTP: Log Failed Run",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 1,
+      "typeVersion": 4.2,
       "position": [
         400,
         0
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
     },
     {
       "parameters": {
         "method": "POST",
         "url": "={{$env.MOCK_API_BASE_URL}}/api/messages/outbox",
-        "options": {
-          "timeout": 10000,
-          "retry": {
-            "maxRetries": 2,
-            "waitBetweenRetries": 1000
-          }
-        },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{JSON.stringify({channel:'mock',recipient_ref:'ops-demo',template:'workflow_alert',body:'هشدار خطای ورک‌فلو (Mock — not sent)'})}}"
+        "jsonBody": "={{JSON.stringify({channel:'mock',recipient_ref:'ops-demo',template:'workflow_alert',body:'هشدار خطای ورک‌فلو (Mock — not sent)'})}}",
+        "options": {
+          "timeout": 10000
+        }
       },
       "id": "http-queue-alert",
       "name": "HTTP: Queue Alert",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 1,
+      "typeVersion": 4.2,
       "position": [
         600,
         0
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
     }
   ],
   "connections": {
