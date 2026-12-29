@@ -78,8 +78,8 @@ Synthetic demo data throughout; messages queued as `Mock — not sent`.
 
 The run also fixed real export bugs (missing `webhookId`s, branch
 connections on one output, v1 node versions executing as GET, missing
-CORS); details in the run log. The Docker Compose path above was not
-exercised in that environment.
+CORS); details in the run log. The Docker Compose path above was also
+verified by the maintainer on 2026-12-30.
 
 ## Evaluation
 
