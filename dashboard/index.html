@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>داشبورد دموهای n8n — Synthetic demo data</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#0f1115;color:#e8eaed}
+header{padding:16px 24px;border-bottom:1px solid #262b33;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+nav a{color:#9db4ff;margin-inline-end:14px;text-decoration:none}
+main{padding:24px;max-width:1100px;margin:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.card{background:#171b21;border:1px solid #262b33;border-radius:12px;padding:16px}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #262b33;text-align:right}
+.badge{background:#3a2f10;color:#ffd479;border-radius:999px;padding:2px 10px;font-size:12px}
+button{background:#2b5cff;color:#fff;border:0;border-radius:8px;padding:6px 14px;cursor:pointer}
+</style></head>
+<body>
+<header><strong>داشبورد دموهای اتوماسیون n8n</strong><span class="badge">Synthetic demo data</span>
+<nav><a href="#/">ورک‌فلوها</a><a href="#/runs">اجراها</a><a href="#/approvals">تأییدها</a><a href="#/outbox">Outbox</a><a href="#/metrics">متریک‌ها</a></nav></header>
+<main id="app">در حال بارگذاری…</main>
+<script>
+const API = window.MOCK_API_BASE_URL || 'http://localhost:8000';
+const WF = ['01-lead-followup','02-order-to-invoice','03-booking-support','04-smart-report','05-competitor-seo-monitor'];
+async function get(p){const r=await fetch(API+p);return r.json();}
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+async function render(){
+  const route=location.hash.replace('#','')||'/'; const app=document.getElementById('app');
+  try{
+    if(route==='/'){const m=await get('/api/metrics/summary');
+      app.innerHTML='<div class="grid">'+WF.map(w=>{const s=m.workflows[w]||{};
+        return `<div class="card"><h3>${w}</h3><p>اجرا: ${s.runs??0}</p><p>نرخ موفقیت: ${s.success_rate??'—'}</p><p>هزینهٔ تخمینی: $${s.estimated_cost_usd??0}</p><p>دقیقهٔ ذخیره‌شده (فرضی مستند): ${s.manual_minutes_saved??0}</p></div>`;}).join('')+'</div>';}
+    else if(route==='/runs'){const d=await get('/api/runs');
+      app.innerHTML='<table><tr><th>ورک‌فلو</th><th>وضعیت</th><th>مدت ms</th><th>خطا</th></tr>'+d.items.map(r=>`<tr><td>${esc(r.workflow_name)}</td><td>${esc(r.status)}</td><td>${r.duration_ms}</td><td>${esc(r.error_code||'')}</td></tr>`).join('')+'</table>';}
+    else if(route==='/approvals'){const d=await get('/api/approvals');
+      app.innerHTML=d.items.map(a=>`<div class="card"><b>${esc(a.workflow_name)}</b> — ${esc(a.reason)} — ${esc(a.status)}<pre>${esc(JSON.stringify(a.payload,null,2))}</pre>${a.status==='pending'?`<button onclick="decide(${a.id},'approved')">تأیید</button> <button onclick="decide(${a.id},'rejected')">رد</button>`:''}</div>`).join('')||'<p>صف خالی است.</p>';}
+    else if(route==='/outbox'){const d=await get('/api/messages/outbox');
+      app.innerHTML='<p class="badge">Mock — not sent</p>'+d.items.map(m=>`<div class="card"><b>${esc(m.template)}</b> → ${esc(m.recipient_ref)}<p>${esc(m.body)}</p></div>`).join('');}
+    else if(route==='/metrics'){const m=await get('/api/metrics/summary');
+      app.innerHTML='<table><tr><th>ورک‌فلو</th><th>p50 ms</th><th>p95 ms</th><th>موفقیت</th><th>هزینه $</th></tr>'+WF.map(w=>{const s=m.workflows[w];return `<tr><td>${w}</td><td>${s.p50_ms??'—'}</td><td>${s.p95_ms??'—'}</td><td>${s.success_rate??'—'}</td><td>${s.estimated_cost_usd}</td></tr>`;}).join('')+'</table>';}
+  }catch(e){app.innerHTML='<p>mock-api در دسترس نیست: '+esc(e.message)+'</p>';}
+}
+async function decide(id,decision){await fetch(`${API}/api/approvals/${id}/decide`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({decision})});render();}
+addEventListener('hashchange',render);render();
+</script></body></html>

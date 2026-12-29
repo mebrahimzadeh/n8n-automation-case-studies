@@ -1,0 +1,341 @@
+{
+  "name": "01-lead-followup",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-intake",
+        "responseMode": "lastNode"
+      },
+      "id": "webhook-lead-intake",
+      "name": "Webhook: Lead Intake",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "if(!$json.body?.phone) throw new Error('phone required'); return [{json:$json.body}];"
+      },
+      "id": "validate-lead",
+      "name": "Validate Lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const s=String($json.phone).replace(/[\\s-()]/g,''); return [{json:{...$json,phone:s}}];"
+      },
+      "id": "normalize-phone",
+      "name": "Normalize Phone",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        400,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Mock LLM in CI (LLM_PROVIDER=mock); real provider via OpenAI-compatible env. Return only valid JSON matching the schema; never invent prices, stock, dates, or customer facts.\nreturn [{json:{...$json,llm:{score:85,category:'hot',intent:'purchase',next_action:'call_today',followup_message_fa:'سلام (Synthetic demo data)',confidence:0.9}}}];"
+      },
+      "id": "llm-score-and-classify",
+      "name": "LLM: Score and Classify",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        600,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const l=$json.llm; if(!(l.confidence>=0&&l.confidence<=1)) throw new Error('bad schema'); return [{json:$json}];"
+      },
+      "id": "parse-structured-output",
+      "name": "Parse Structured Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        800,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{$json.llm.confidence}}",
+              "operation": "largerEqual",
+              "value2": 0.75
+            }
+          ]
+        }
+      },
+      "id": "if-confidence->=-0.75",
+      "name": "IF: Confidence >= 0.75",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.MOCK_API_BASE_URL}}/api/leads",
+        "options": {
+          "timeout": 10000,
+          "retry": {
+            "maxRetries": 2,
+            "waitBetweenRetries": 1000
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{JSON.stringify($json)}}"
+      },
+      "id": "http-create-crm-lead",
+      "name": "HTTP: Create CRM Lead",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{json:{...$json,owner:$json.category==='hot'?'sales-a':'sales-b'}}];"
+      },
+      "id": "assign-owner",
+      "name": "Assign Owner",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        1400,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.MOCK_API_BASE_URL}}/api/messages/outbox",
+        "options": {
+          "timeout": 10000,
+          "retry": {
+            "maxRetries": 2,
+            "waitBetweenRetries": 1000
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{JSON.stringify({channel:'mock',recipient_ref:'lead-'+$json.id,template:'lead_followup',body:$json.followup_message_fa})}}"
+      },
+      "id": "http-queue-follow-up-message",
+      "name": "HTTP: Queue Follow-up Message",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        1600,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.MOCK_API_BASE_URL}}/api/runs",
+        "options": {
+          "timeout": 10000,
+          "retry": {
+            "maxRetries": 2,
+            "waitBetweenRetries": 1000
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{JSON.stringify({workflow_name:'01-lead-followup',status:'success',duration_ms:120})}}"
+      },
+      "id": "http-log-run",
+      "name": "HTTP: Log Run",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        1800,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.MOCK_API_BASE_URL}}/api/approvals",
+        "options": {
+          "timeout": 10000,
+          "retry": {
+            "maxRetries": 2,
+            "waitBetweenRetries": 1000
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{JSON.stringify({workflow_name:'01-lead-followup',reason:'low_confidence',payload:$json})}}"
+      },
+      "id": "http-create-approval",
+      "name": "HTTP: Create Approval",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        150
+      ]
+    },
+    {
+      "parameters": {
+        "resume": "webhook"
+      },
+      "id": "wait-for-approval",
+      "name": "Wait for Approval",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [
+        1400,
+        150
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook: Lead Intake": {
+      "main": [
+        [
+          {
+            "node": "Validate Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Lead": {
+      "main": [
+        [
+          {
+            "node": "Normalize Phone",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Phone": {
+      "main": [
+        [
+          {
+            "node": "LLM: Score and Classify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM: Score and Classify": {
+      "main": [
+        [
+          {
+            "node": "Parse Structured Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Structured Output": {
+      "main": [
+        [
+          {
+            "node": "IF: Confidence >= 0.75",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF: Confidence >= 0.75": {
+      "main": [
+        [
+          {
+            "node": "HTTP: Create CRM Lead",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP: Create Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP: Create CRM Lead": {
+      "main": [
+        [
+          {
+            "node": "Assign Owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assign Owner": {
+      "main": [
+        [
+          {
+            "node": "HTTP: Queue Follow-up Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP: Queue Follow-up Message": {
+      "main": [
+        [
+          {
+            "node": "HTTP: Log Run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP: Create Approval": {
+      "main": [
+        [
+          {
+            "node": "Wait for Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "errorWorkflow": "00-error-handler",
+    "timezone": "Asia/Tehran"
+  },
+  "staticData": null,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

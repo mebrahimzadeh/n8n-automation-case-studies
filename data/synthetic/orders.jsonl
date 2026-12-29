@@ -1,0 +1,40 @@
+{"id": 1, "customer_ref": "cust-001", "raw_text": "سفارش: 3 x SKU-020، 1 x SKU-021", "is_synthetic": true}
+{"id": 2, "customer_ref": "cust-002", "raw_text": "سفارش: 1 x SKU-016", "is_synthetic": true}
+{"id": 3, "customer_ref": "cust-003", "raw_text": "سفارش: 1 x SKU-001، 3 x SKU-010", "is_synthetic": true}
+{"id": 4, "customer_ref": "cust-004", "raw_text": "سفارش: 1 x SKU-005", "is_synthetic": true}
+{"id": 5, "customer_ref": "cust-005", "raw_text": "سفارش: 2 x SKU-027، 3 x SKU-012، 2 x SKU-025", "is_synthetic": true}
+{"id": 6, "customer_ref": "cust-006", "raw_text": "سفارش: 1 x SKU-026، 2 x SKU-013، 2 x SKU-014", "is_synthetic": true}
+{"id": 7, "customer_ref": "cust-007", "raw_text": "سفارش: 1 x SKU-008، 3 x SKU-005، 1 x SKU-020", "is_synthetic": true}
+{"id": 8, "customer_ref": "cust-008", "raw_text": "سفارش: 3 x SKU-013، 2 x SKU-005", "is_synthetic": true}
+{"id": 9, "customer_ref": "cust-009", "raw_text": "سفارش: 2 x SKU-014", "is_synthetic": true}
+{"id": 10, "customer_ref": "cust-010", "raw_text": "سفارش: 2 x SKU-019", "is_synthetic": true}
+{"id": 11, "customer_ref": "cust-011", "raw_text": "سفارش: 1 x SKU-009", "is_synthetic": true}
+{"id": 12, "customer_ref": "cust-012", "raw_text": "سفارش: 1 x SKU-028، 1 x SKU-010", "is_synthetic": true}
+{"id": 13, "customer_ref": "cust-013", "raw_text": "سفارش: 1 x SKU-026، 3 x SKU-017، 3 x SKU-027", "is_synthetic": true}
+{"id": 14, "customer_ref": "cust-014", "raw_text": "سفارش: 2 x SKU-028، 2 x SKU-025، 3 x SKU-013", "is_synthetic": true}
+{"id": 15, "customer_ref": "cust-015", "raw_text": "سفارش: 1 x SKU-022، 1 x SKU-021", "is_synthetic": true}
+{"id": 16, "customer_ref": "cust-016", "raw_text": "سفارش: 3 x SKU-018، 2 x SKU-028", "is_synthetic": true}
+{"id": 17, "customer_ref": "cust-017", "raw_text": "سفارش: 1 x SKU-028، 1 x SKU-003، 1 x SKU-011", "is_synthetic": true}
+{"id": 18, "customer_ref": "cust-018", "raw_text": "سفارش: 3 x SKU-022", "is_synthetic": true}
+{"id": 19, "customer_ref": "cust-019", "raw_text": "سفارش: 3 x SKU-021، 1 x SKU-012، 2 x SKU-014", "is_synthetic": true}
+{"id": 20, "customer_ref": "cust-020", "raw_text": "سفارش: 2 x SKU-014", "is_synthetic": true}
+{"id": 21, "customer_ref": "cust-021", "raw_text": "سفارش: 3 x SKU-010", "is_synthetic": true}
+{"id": 22, "customer_ref": "cust-022", "raw_text": "سفارش: 1 x SKU-003، 3 x SKU-017، 3 x SKU-029", "is_synthetic": true}
+{"id": 23, "customer_ref": "cust-023", "raw_text": "سفارش: 1 x SKU-005، 3 x SKU-006", "is_synthetic": true}
+{"id": 24, "customer_ref": "cust-024", "raw_text": "سفارش: 2 x SKU-001، 3 x SKU-024، 1 x SKU-025", "is_synthetic": true}
+{"id": 25, "customer_ref": "cust-025", "raw_text": "سفارش: 2 x SKU-004، 2 x SKU-001", "is_synthetic": true}
+{"id": 26, "customer_ref": "cust-026", "raw_text": "سفارش: 3 x SKU-027", "is_synthetic": true}
+{"id": 27, "customer_ref": "cust-027", "raw_text": "سفارش: 2 x SKU-026، 2 x SKU-009، 2 x SKU-003", "is_synthetic": true}
+{"id": 28, "customer_ref": "cust-028", "raw_text": "سفارش: 3 x SKU-020", "is_synthetic": true}
+{"id": 29, "customer_ref": "cust-029", "raw_text": "سفارش: 1 x SKU-021، 2 x SKU-019", "is_synthetic": true}
+{"id": 30, "customer_ref": "cust-030", "raw_text": "سفارش: 2 x SKU-012، 2 x SKU-016", "is_synthetic": true}
+{"id": 31, "customer_ref": "cust-031", "raw_text": "شاید 1 x SKU-021 نامشخص است؟؟", "is_synthetic": true}
+{"id": 32, "customer_ref": "cust-032", "raw_text": "شاید 1 x SKU-018 نامشخص است؟؟", "is_synthetic": true}
+{"id": 33, "customer_ref": "cust-033", "raw_text": "شاید 1 x SKU-004 نامشخص است؟؟", "is_synthetic": true}
+{"id": 34, "customer_ref": "cust-034", "raw_text": "شاید 1 x SKU-013 نامشخص است؟؟", "is_synthetic": true}
+{"id": 35, "customer_ref": "cust-035", "raw_text": "شاید 1 x SKU-011 نامشخص است؟؟", "is_synthetic": true}
+{"id": 36, "customer_ref": "cust-036", "raw_text": "سفارش: 2 x SKU-015", "is_synthetic": true}
+{"id": 37, "customer_ref": "cust-037", "raw_text": "سفارش: 2 x SKU-015", "is_synthetic": true}
+{"id": 38, "customer_ref": "cust-038", "raw_text": "سفارش: 2 x SKU-015", "is_synthetic": true}
+{"id": 39, "customer_ref": "cust-039", "raw_text": "سفارش: 2 x SKU-015", "is_synthetic": true}
+{"id": 40, "customer_ref": "cust-040", "raw_text": "سفارش: 2 x SKU-015", "is_synthetic": true}

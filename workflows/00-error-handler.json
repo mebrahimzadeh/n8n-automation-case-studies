@@ -1,0 +1,120 @@
+{
+  "name": "00-error-handler",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "error-trigger",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{json:{workflow_name:$json.workflow?.name||'unknown',error_code:$json.execution?.error?.message||'error'}}];"
+      },
+      "id": "normalize-error",
+      "name": "Normalize Error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.MOCK_API_BASE_URL}}/api/runs",
+        "options": {
+          "timeout": 10000,
+          "retry": {
+            "maxRetries": 2,
+            "waitBetweenRetries": 1000
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{JSON.stringify({workflow_name:$json.workflow_name,status:'failed',error_code:$json.error_code})}}"
+      },
+      "id": "http-log-failed-run",
+      "name": "HTTP: Log Failed Run",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        400,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.MOCK_API_BASE_URL}}/api/messages/outbox",
+        "options": {
+          "timeout": 10000,
+          "retry": {
+            "maxRetries": 2,
+            "waitBetweenRetries": 1000
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{JSON.stringify({channel:'mock',recipient_ref:'ops-demo',template:'workflow_alert',body:'هشدار خطای ورک‌فلو (Mock — not sent)'})}}"
+      },
+      "id": "http-queue-alert",
+      "name": "HTTP: Queue Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        600,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Normalize Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Error": {
+      "main": [
+        [
+          {
+            "node": "HTTP: Log Failed Run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP: Log Failed Run": {
+      "main": [
+        [
+          {
+            "node": "HTTP: Queue Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "Asia/Tehran"
+  },
+  "staticData": null,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

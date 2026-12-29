@@ -1,0 +1,36 @@
+{
+  "data_label": "Synthetic demo data",
+  "llm_provider": "mock-deterministic",
+  "lead_accuracy": 1.0,
+  "hot_recall": 1.0,
+  "order_item_f1": 1.0,
+  "clean_order_total_accuracy": 1.0,
+  "intent_accuracy": 1.0,
+  "human_handoff_recall": 1.0,
+  "hallucinated_numbers": 0,
+  "straight_through_rate_clean": 1.0,
+  "p95_ms": 0.007,
+  "thresholds": {
+    "lead_accuracy": 0.85,
+    "hot_recall": 0.9,
+    "order_item_f1": 0.9,
+    "clean_order_total_accuracy": 1.0,
+    "intent_accuracy": 0.9,
+    "human_handoff_recall": 0.95,
+    "hallucinated_numbers": 0,
+    "straight_through_rate_clean": 0.8,
+    "p95_ms": 5000
+  },
+  "checks": {
+    "lead_accuracy": true,
+    "hot_recall": true,
+    "order_item_f1": true,
+    "clean_order_total_accuracy": true,
+    "intent_accuracy": true,
+    "human_handoff_recall": true,
+    "hallucinated_numbers": true,
+    "straight_through_rate_clean": true,
+    "p95_ms": true
+  },
+  "all_passed": true
+}

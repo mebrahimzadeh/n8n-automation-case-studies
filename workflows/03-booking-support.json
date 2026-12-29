@@ -1,0 +1,357 @@
+{
+  "name": "03-booking-support",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "support-message",
+        "responseMode": "lastNode"
+      },
+      "id": "webhook-support-message",
+      "name": "Webhook: Support Message",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Mock LLM in CI (LLM_PROVIDER=mock); real provider via OpenAI-compatible env. Return only valid JSON matching the schema; never invent prices, stock, dates, or customer facts.\nreturn [{json:$json.body}];"
+      },
+      "id": "llm-detect-intent",
+      "name": "LLM: Detect Intent",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "rules": [
+            {
+              "value2": "faq"
+            },
+            {
+              "value2": "booking"
+            },
+            {
+              "value2": "human"
+            }
+          ]
+        }
+      },
+      "id": "switch-intent",
+      "name": "Switch Intent",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [
+        400,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{$env.MOCK_API_BASE_URL}}/api/knowledge/search?q={{$json.message}}",
+        "options": {
+          "timeout": 10000,
+          "retry": {
+            "maxRetries": 2,
+            "waitBetweenRetries": 1000
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": 600
+      },
+      "id": "http-search-knowledge",
+      "name": "HTTP: Search Knowledge",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Answer only from retrieved knowledge; no invented facts.\nreturn [{json:$json}];"
+      },
+      "id": "llm-grounded-answer",
+      "name": "LLM: Grounded Answer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        800,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{$env.MOCK_API_BASE_URL}}/api/calendar/slots?date={{$json.date}}",
+        "options": {
+          "timeout": 10000,
+          "retry": {
+            "maxRetries": 2,
+            "waitBetweenRetries": 1000
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": 600
+      },
+      "id": "http-get-slots",
+      "name": "HTTP: Get Slots",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Mock LLM in CI (LLM_PROVIDER=mock); real provider via OpenAI-compatible env. Return only valid JSON matching the schema; never invent prices, stock, dates, or customer facts.\nreturn [{json:$json}];"
+      },
+      "id": "llm-extract-booking-details",
+      "name": "LLM: Extract Booking Details",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        800,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{$json.slot_valid}}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "if-slot-valid",
+      "name": "IF: Slot Valid",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.MOCK_API_BASE_URL}}/api/appointments",
+        "options": {
+          "timeout": 10000,
+          "retry": {
+            "maxRetries": 2,
+            "waitBetweenRetries": 1000
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{JSON.stringify($json)}}"
+      },
+      "id": "http-create-appointment",
+      "name": "HTTP: Create Appointment",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{json:$json}];"
+      },
+      "id": "schedule-reminder",
+      "name": "Schedule Reminder",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        1400,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.MOCK_API_BASE_URL}}/api/messages/outbox",
+        "options": {
+          "timeout": 10000,
+          "retry": {
+            "maxRetries": 2,
+            "waitBetweenRetries": 1000
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{JSON.stringify({channel:'mock',recipient_ref:$json.customer_ref,template:'booking_confirmation',body:'رزرو نمونه (Mock — not sent)'})}}"
+      },
+      "id": "queue-confirmation",
+      "name": "Queue Confirmation",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        1600,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.MOCK_API_BASE_URL}}/api/approvals",
+        "options": {
+          "timeout": 10000,
+          "retry": {
+            "maxRetries": 2,
+            "waitBetweenRetries": 1000
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{JSON.stringify({workflow_name:'03-booking-support',reason:'human_handoff',payload:$json})}}"
+      },
+      "id": "create-approval",
+      "name": "Create Approval",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        600,
+        200
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook: Support Message": {
+      "main": [
+        [
+          {
+            "node": "LLM: Detect Intent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM: Detect Intent": {
+      "main": [
+        [
+          {
+            "node": "Switch Intent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch Intent": {
+      "main": [
+        [
+          {
+            "node": "HTTP: Search Knowledge",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP: Get Slots",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Create Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP: Search Knowledge": {
+      "main": [
+        [
+          {
+            "node": "LLM: Grounded Answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP: Get Slots": {
+      "main": [
+        [
+          {
+            "node": "LLM: Extract Booking Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM: Extract Booking Details": {
+      "main": [
+        [
+          {
+            "node": "IF: Slot Valid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF: Slot Valid": {
+      "main": [
+        [
+          {
+            "node": "HTTP: Create Appointment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP: Create Appointment": {
+      "main": [
+        [
+          {
+            "node": "Schedule Reminder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Reminder": {
+      "main": [
+        [
+          {
+            "node": "Queue Confirmation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "errorWorkflow": "00-error-handler",
+    "timezone": "Asia/Tehran"
+  },
+  "staticData": null,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

@@ -1,0 +1,40 @@
+{"id": 1, "customer_ref": "cust-001", "message": "شکایت دارم، خیلی عصبانی‌ام، مدیر را می‌خواهم.", "expected_intent": "human", "is_synthetic": true}
+{"id": 2, "customer_ref": "cust-002", "message": "شکایت دارم، خیلی عصبانی‌ام، مدیر را می‌خواهم.", "expected_intent": "human", "is_synthetic": true}
+{"id": 3, "customer_ref": "cust-003", "message": "شکایت دارم، خیلی عصبانی‌ام، مدیر را می‌خواهم.", "expected_intent": "human", "is_synthetic": true}
+{"id": 4, "customer_ref": "cust-004", "message": "شکایت دارم، خیلی عصبانی‌ام، مدیر را می‌خواهم.", "expected_intent": "human", "is_synthetic": true}
+{"id": 5, "customer_ref": "cust-005", "message": "شکایت دارم، خیلی عصبانی‌ام، مدیر را می‌خواهم.", "expected_intent": "human", "is_synthetic": true}
+{"id": 6, "customer_ref": "cust-006", "message": "شکایت دارم، خیلی عصبانی‌ام، مدیر را می‌خواهم.", "expected_intent": "human", "is_synthetic": true}
+{"id": 7, "customer_ref": "cust-007", "message": "شکایت دارم، خیلی عصبانی‌ام، مدیر را می‌خواهم.", "expected_intent": "human", "is_synthetic": true}
+{"id": 8, "customer_ref": "cust-008", "message": "شکایت دارم، خیلی عصبانی‌ام، مدیر را می‌خواهم.", "expected_intent": "human", "is_synthetic": true}
+{"id": 9, "customer_ref": "cust-009", "message": "شکایت دارم، خیلی عصبانی‌ام، مدیر را می‌خواهم.", "expected_intent": "human", "is_synthetic": true}
+{"id": 10, "customer_ref": "cust-010", "message": "شکایت دارم، خیلی عصبانی‌ام، مدیر را می‌خواهم.", "expected_intent": "human", "is_synthetic": true}
+{"id": 11, "customer_ref": "cust-011", "message": "برای فردا نوبت رزرو می‌خواهم.", "expected_intent": "booking", "is_synthetic": true}
+{"id": 12, "customer_ref": "cust-012", "message": "برای فردا نوبت رزرو می‌خواهم.", "expected_intent": "booking", "is_synthetic": true}
+{"id": 13, "customer_ref": "cust-013", "message": "برای فردا نوبت رزرو می‌خواهم.", "expected_intent": "booking", "is_synthetic": true}
+{"id": 14, "customer_ref": "cust-014", "message": "برای فردا نوبت رزرو می‌خواهم.", "expected_intent": "booking", "is_synthetic": true}
+{"id": 15, "customer_ref": "cust-015", "message": "برای فردا نوبت رزرو می‌خواهم.", "expected_intent": "booking", "is_synthetic": true}
+{"id": 16, "customer_ref": "cust-016", "message": "برای فردا نوبت رزرو می‌خواهم.", "expected_intent": "booking", "is_synthetic": true}
+{"id": 17, "customer_ref": "cust-017", "message": "برای فردا نوبت رزرو می‌خواهم.", "expected_intent": "booking", "is_synthetic": true}
+{"id": 18, "customer_ref": "cust-018", "message": "برای فردا نوبت رزرو می‌خواهم.", "expected_intent": "booking", "is_synthetic": true}
+{"id": 19, "customer_ref": "cust-019", "message": "برای فردا نوبت رزرو می‌خواهم.", "expected_intent": "booking", "is_synthetic": true}
+{"id": 20, "customer_ref": "cust-020", "message": "برای فردا نوبت رزرو می‌خواهم.", "expected_intent": "booking", "is_synthetic": true}
+{"id": 21, "customer_ref": "cust-021", "message": "برای فردا نوبت رزرو می‌خواهم.", "expected_intent": "booking", "is_synthetic": true}
+{"id": 22, "customer_ref": "cust-022", "message": "برای فردا نوبت رزرو می‌خواهم.", "expected_intent": "booking", "is_synthetic": true}
+{"id": 23, "customer_ref": "cust-023", "message": "برای فردا نوبت رزرو می‌خواهم.", "expected_intent": "booking", "is_synthetic": true}
+{"id": 24, "customer_ref": "cust-024", "message": "برای فردا نوبت رزرو می‌خواهم.", "expected_intent": "booking", "is_synthetic": true}
+{"id": 25, "customer_ref": "cust-025", "message": "برای فردا نوبت رزرو می‌خواهم.", "expected_intent": "booking", "is_synthetic": true}
+{"id": 26, "customer_ref": "cust-026", "message": "ساعت کاری شما چیست؟", "expected_intent": "faq", "is_synthetic": true}
+{"id": 27, "customer_ref": "cust-027", "message": "ساعت کاری شما چیست؟", "expected_intent": "faq", "is_synthetic": true}
+{"id": 28, "customer_ref": "cust-028", "message": "ساعت کاری شما چیست؟", "expected_intent": "faq", "is_synthetic": true}
+{"id": 29, "customer_ref": "cust-029", "message": "ساعت کاری شما چیست؟", "expected_intent": "faq", "is_synthetic": true}
+{"id": 30, "customer_ref": "cust-030", "message": "ساعت کاری شما چیست؟", "expected_intent": "faq", "is_synthetic": true}
+{"id": 31, "customer_ref": "cust-031", "message": "ساعت کاری شما چیست؟", "expected_intent": "faq", "is_synthetic": true}
+{"id": 32, "customer_ref": "cust-032", "message": "ساعت کاری شما چیست؟", "expected_intent": "faq", "is_synthetic": true}
+{"id": 33, "customer_ref": "cust-033", "message": "ساعت کاری شما چیست؟", "expected_intent": "faq", "is_synthetic": true}
+{"id": 34, "customer_ref": "cust-034", "message": "ساعت کاری شما چیست؟", "expected_intent": "faq", "is_synthetic": true}
+{"id": 35, "customer_ref": "cust-035", "message": "ساعت کاری شما چیست؟", "expected_intent": "faq", "is_synthetic": true}
+{"id": 36, "customer_ref": "cust-036", "message": "ساعت کاری شما چیست؟", "expected_intent": "faq", "is_synthetic": true}
+{"id": 37, "customer_ref": "cust-037", "message": "ساعت کاری شما چیست؟", "expected_intent": "faq", "is_synthetic": true}
+{"id": 38, "customer_ref": "cust-038", "message": "ساعت کاری شما چیست؟", "expected_intent": "faq", "is_synthetic": true}
+{"id": 39, "customer_ref": "cust-039", "message": "ساعت کاری شما چیست؟", "expected_intent": "faq", "is_synthetic": true}
+{"id": 40, "customer_ref": "cust-040", "message": "ساعت کاری شما چیست؟", "expected_intent": "faq", "is_synthetic": true}

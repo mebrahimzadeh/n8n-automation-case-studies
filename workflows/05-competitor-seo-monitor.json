@@ -1,0 +1,220 @@
+{
+  "name": "05-competitor-seo-monitor",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8,20 * * *"
+            }
+          ]
+        }
+      },
+      "id": "schedule-twice-daily",
+      "name": "Schedule: Twice Daily",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{$env.MOCK_API_BASE_URL}}/api/competitors/snapshots",
+        "options": {
+          "timeout": 10000,
+          "retry": {
+            "maxRetries": 2,
+            "waitBetweenRetries": 1000
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": 200
+      },
+      "id": "http-fetch-snapshots",
+      "name": "HTTP: Fetch Snapshots",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Diff computed deterministically in mock-api logic.diff_snapshots.\nreturn [{json:{changes:$json.latest_changes}}];"
+      },
+      "id": "code-diff-snapshots",
+      "name": "Code: Diff Snapshots",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        400,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{$json.changes.some(c=>c.material)}}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "if-material-change",
+      "name": "IF: Material Change",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        600,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Mock LLM in CI (LLM_PROVIDER=mock); real provider via OpenAI-compatible env. Return only valid JSON matching the schema; never invent prices, stock, dates, or customer facts.\nreturn [{json:$json}];"
+      },
+      "id": "llm-summarize-and-draft",
+      "name": "LLM: Summarize and Draft",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        800,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.MOCK_API_BASE_URL}}/api/approvals",
+        "options": {
+          "timeout": 10000,
+          "retry": {
+            "maxRetries": 2,
+            "waitBetweenRetries": 1000
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{JSON.stringify({workflow_name:'05-competitor-seo-monitor',reason:'publish_draft_review',payload:$json})}}"
+      },
+      "id": "create-approval",
+      "name": "Create Approval",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.MOCK_API_BASE_URL}}/api/messages/outbox",
+        "options": {
+          "timeout": 10000,
+          "retry": {
+            "maxRetries": 2,
+            "waitBetweenRetries": 1000
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{JSON.stringify({channel:'mock',recipient_ref:'marketing-demo',template:'seo_draft',body:'پیش‌نویس نمونه، انتشار واقعی نیست (Mock — not sent)'})}}"
+      },
+      "id": "queue-publish-draft",
+      "name": "Queue Publish Draft",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Schedule: Twice Daily": {
+      "main": [
+        [
+          {
+            "node": "HTTP: Fetch Snapshots",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP: Fetch Snapshots": {
+      "main": [
+        [
+          {
+            "node": "Code: Diff Snapshots",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Diff Snapshots": {
+      "main": [
+        [
+          {
+            "node": "IF: Material Change",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF: Material Change": {
+      "main": [
+        [
+          {
+            "node": "LLM: Summarize and Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM: Summarize and Draft": {
+      "main": [
+        [
+          {
+            "node": "Create Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Approval": {
+      "main": [
+        [
+          {
+            "node": "Queue Publish Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "errorWorkflow": "00-error-handler",
+    "timezone": "Asia/Tehran"
+  },
+  "staticData": null,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

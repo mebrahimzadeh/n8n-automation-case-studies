@@ -1,0 +1,40 @@
+{"id": 1, "kind": "clean", "items": [{"sku": "SKU-020", "qty": 3}, {"sku": "SKU-021", "qty": 1}]}
+{"id": 2, "kind": "clean", "items": [{"sku": "SKU-016", "qty": 1}]}
+{"id": 3, "kind": "clean", "items": [{"sku": "SKU-001", "qty": 1}, {"sku": "SKU-010", "qty": 3}]}
+{"id": 4, "kind": "clean", "items": [{"sku": "SKU-005", "qty": 1}]}
+{"id": 5, "kind": "clean", "items": [{"sku": "SKU-027", "qty": 2}, {"sku": "SKU-012", "qty": 3}, {"sku": "SKU-025", "qty": 2}]}
+{"id": 6, "kind": "clean", "items": [{"sku": "SKU-026", "qty": 1}, {"sku": "SKU-013", "qty": 2}, {"sku": "SKU-014", "qty": 2}]}
+{"id": 7, "kind": "clean", "items": [{"sku": "SKU-008", "qty": 1}, {"sku": "SKU-005", "qty": 3}, {"sku": "SKU-020", "qty": 1}]}
+{"id": 8, "kind": "clean", "items": [{"sku": "SKU-013", "qty": 3}, {"sku": "SKU-005", "qty": 2}]}
+{"id": 9, "kind": "clean", "items": [{"sku": "SKU-014", "qty": 2}]}
+{"id": 10, "kind": "clean", "items": [{"sku": "SKU-019", "qty": 2}]}
+{"id": 11, "kind": "clean", "items": [{"sku": "SKU-009", "qty": 1}]}
+{"id": 12, "kind": "clean", "items": [{"sku": "SKU-028", "qty": 1}, {"sku": "SKU-010", "qty": 1}]}
+{"id": 13, "kind": "clean", "items": [{"sku": "SKU-026", "qty": 1}, {"sku": "SKU-017", "qty": 3}, {"sku": "SKU-027", "qty": 3}]}
+{"id": 14, "kind": "clean", "items": [{"sku": "SKU-028", "qty": 2}, {"sku": "SKU-025", "qty": 2}, {"sku": "SKU-013", "qty": 3}]}
+{"id": 15, "kind": "clean", "items": [{"sku": "SKU-022", "qty": 1}, {"sku": "SKU-021", "qty": 1}]}
+{"id": 16, "kind": "clean", "items": [{"sku": "SKU-018", "qty": 3}, {"sku": "SKU-028", "qty": 2}]}
+{"id": 17, "kind": "clean", "items": [{"sku": "SKU-028", "qty": 1}, {"sku": "SKU-003", "qty": 1}, {"sku": "SKU-011", "qty": 1}]}
+{"id": 18, "kind": "clean", "items": [{"sku": "SKU-022", "qty": 3}]}
+{"id": 19, "kind": "clean", "items": [{"sku": "SKU-021", "qty": 3}, {"sku": "SKU-012", "qty": 1}, {"sku": "SKU-014", "qty": 2}]}
+{"id": 20, "kind": "clean", "items": [{"sku": "SKU-014", "qty": 2}]}
+{"id": 21, "kind": "clean", "items": [{"sku": "SKU-010", "qty": 3}]}
+{"id": 22, "kind": "clean", "items": [{"sku": "SKU-003", "qty": 1}, {"sku": "SKU-017", "qty": 3}, {"sku": "SKU-029", "qty": 3}]}
+{"id": 23, "kind": "clean", "items": [{"sku": "SKU-005", "qty": 1}, {"sku": "SKU-006", "qty": 3}]}
+{"id": 24, "kind": "clean", "items": [{"sku": "SKU-001", "qty": 2}, {"sku": "SKU-024", "qty": 3}, {"sku": "SKU-025", "qty": 1}]}
+{"id": 25, "kind": "clean", "items": [{"sku": "SKU-004", "qty": 2}, {"sku": "SKU-001", "qty": 2}]}
+{"id": 26, "kind": "clean", "items": [{"sku": "SKU-027", "qty": 3}]}
+{"id": 27, "kind": "clean", "items": [{"sku": "SKU-026", "qty": 2}, {"sku": "SKU-009", "qty": 2}, {"sku": "SKU-003", "qty": 2}]}
+{"id": 28, "kind": "clean", "items": [{"sku": "SKU-020", "qty": 3}]}
+{"id": 29, "kind": "clean", "items": [{"sku": "SKU-021", "qty": 1}, {"sku": "SKU-019", "qty": 2}]}
+{"id": 30, "kind": "clean", "items": [{"sku": "SKU-012", "qty": 2}, {"sku": "SKU-016", "qty": 2}]}
+{"id": 31, "kind": "ambiguous", "items": [{"sku": "SKU-021", "qty": 1}]}
+{"id": 32, "kind": "ambiguous", "items": [{"sku": "SKU-018", "qty": 1}]}
+{"id": 33, "kind": "ambiguous", "items": [{"sku": "SKU-004", "qty": 1}]}
+{"id": 34, "kind": "ambiguous", "items": [{"sku": "SKU-013", "qty": 1}]}
+{"id": 35, "kind": "ambiguous", "items": [{"sku": "SKU-011", "qty": 1}]}
+{"id": 36, "kind": "out_of_stock", "items": [{"sku": "SKU-015", "qty": 2}]}
+{"id": 37, "kind": "out_of_stock", "items": [{"sku": "SKU-015", "qty": 2}]}
+{"id": 38, "kind": "out_of_stock", "items": [{"sku": "SKU-015", "qty": 2}]}
+{"id": 39, "kind": "out_of_stock", "items": [{"sku": "SKU-015", "qty": 2}]}
+{"id": 40, "kind": "out_of_stock", "items": [{"sku": "SKU-015", "qty": 2}]}

@@ -1,0 +1,213 @@
+{
+  "name": "04-smart-report",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * *"
+            }
+          ]
+        }
+      },
+      "id": "schedule-daily-0800",
+      "name": "Schedule: Daily 08:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{$env.MOCK_API_BASE_URL}}/api/sales/daily",
+        "options": {
+          "timeout": 10000,
+          "retry": {
+            "maxRetries": 2,
+            "waitBetweenRetries": 1000
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": 200
+      },
+      "id": "http-fetch-sales",
+      "name": "HTTP: Fetch Sales",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// KPIs computed deterministically in mock-api logic.compute_kpis.\nreturn [{json:$json.kpis}];"
+      },
+      "id": "code-compute-kpis-and-anomalies",
+      "name": "Code: Compute KPIs and Anomalies",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        400,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Narrative only from computed KPIs; never invent numbers.\nreturn [{json:$json}];"
+      },
+      "id": "llm-write-manager-summary",
+      "name": "LLM: Write Manager Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        600,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{json:{channel:'mock',recipient_ref:'manager-demo',template:'daily_report',body:$json.summary_fa||'گزارش نمونه (Synthetic demo data)'}}];"
+      },
+      "id": "render-report-payload",
+      "name": "Render Report Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        800,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.MOCK_API_BASE_URL}}/api/messages/outbox",
+        "options": {
+          "timeout": 10000,
+          "retry": {
+            "maxRetries": 2,
+            "waitBetweenRetries": 1000
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{JSON.stringify($json)}}"
+      },
+      "id": "http-queue-report-message",
+      "name": "HTTP: Queue Report Message",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.MOCK_API_BASE_URL}}/api/runs",
+        "options": {
+          "timeout": 10000,
+          "retry": {
+            "maxRetries": 2,
+            "waitBetweenRetries": 1000
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{JSON.stringify({workflow_name:'04-smart-report',status:'success',duration_ms:200})}}"
+      },
+      "id": "http-log-run",
+      "name": "HTTP: Log Run",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Schedule: Daily 08:00": {
+      "main": [
+        [
+          {
+            "node": "HTTP: Fetch Sales",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP: Fetch Sales": {
+      "main": [
+        [
+          {
+            "node": "Code: Compute KPIs and Anomalies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Compute KPIs and Anomalies": {
+      "main": [
+        [
+          {
+            "node": "LLM: Write Manager Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM: Write Manager Summary": {
+      "main": [
+        [
+          {
+            "node": "Render Report Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Render Report Payload": {
+      "main": [
+        [
+          {
+            "node": "HTTP: Queue Report Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP: Queue Report Message": {
+      "main": [
+        [
+          {
+            "node": "HTTP: Log Run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "errorWorkflow": "00-error-handler",
+    "timezone": "Asia/Tehran"
+  },
+  "staticData": null,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}
