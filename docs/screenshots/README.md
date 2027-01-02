@@ -1,7 +1,9 @@
 # Screenshots
 
-Real screenshots from the local run on 2026-12-30 (n8n 1.123.113 from npm +
-mock-api under uvicorn, no Docker). Full detail:
+Screenshots captured locally during the run on 2026-12-30 (n8n 1.123.113
+from npm + mock-api under uvicorn, no Docker). The PNG files themselves are
+not committed to this repo; the list below describes what each capture
+showed. Full detail:
 [../run-log-2026-12-30.md](../run-log-2026-12-30.md). Synthetic demo data
 only; outbound messages are `Mock — not sent`.
 
